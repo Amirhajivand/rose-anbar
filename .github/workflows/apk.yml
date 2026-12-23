@@ -5,7 +5,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o ./*.zip
+      - run: unzip -o source.zip
       - uses: actions/setup-java@v4
         with: {distribution: temurin, java-version: '17'}
       - uses: subosito/flutter-action@v2
@@ -14,6 +14,7 @@ jobs:
           cd faucet_inventory
           flutter create --platforms=android .
           flutter pub get
+          find "${PUB_CACHE:-$HOME/.pub-cache}" -path '*/android/build.gradle*' -exec sed -i -E 's/(compileSdk(Version)?[ =]+).*/\136/' {} +
           flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
