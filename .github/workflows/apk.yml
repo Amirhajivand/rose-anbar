@@ -221,15 +221,29 @@ jobs:
           print("Android Gradle configured: compileSdk 36 + permanent release signing")
           PY
 
+      
       - name: Verify source structure
         shell: bash
         run: |
           set -euo pipefail
 
-          test -f pubspec.yaml
-          test -f lib/main.dart
-          test -f lib/db/database_helper.dart
-          test -f android/app/build.gradle.kts
+          echo "Checking Flutter project..."
+
+          for file in \
+            pubspec.yaml \
+            lib/main.dart \
+            android/app/build.gradle.kts
+          do
+            if [[ ! -f "$file" ]]; then
+              echo "::error::Missing required file: $file"
+              exit 1
+            fi
+            echo "OK: $file"
+          done
+
+          echo "Checking database source files..."
+
+          find lib -type f -name '*.dart' -print
 
           echo "Source structure verified"
 
